@@ -11,6 +11,7 @@ let
   inherit (lib)
     mkEnableOption
     mkIf
+    mkMerge
     mkOption
     ;
 in
@@ -18,7 +19,7 @@ in
   options.herd.packages = {
     enable = mkEnableOption "common herd packages";
     unfree = {
-      allow = mkEnableOption "allowing unfree packages";
+      allow = mkEnableOption "allowing all unfree packages";
       predicate = mkOption {
         type = with lib.types; listOf str;
         default = [ ];
@@ -48,12 +49,15 @@ in
       overlays = [
         inputs.frc-nix.overlays.default
       ];
-      config = {
-        allowUnfreePredicate = mkIf (cfg.unfree.predicate != [ ]) (
-          pkg: builtins.elem (lib.getName pkg) cfg.unfree.predicate
-        );
-        allowUnfree = cfg.unfree.allow;
-      };
+      config = mkMerge [
+        (mkIf (cfg.unfree.predicate != [ ]) {
+          allowUnfreePredicate = pkg: builtins.elem (lib.getName pkg) cfg.unfree.predicate;
+        })
+
+        (mkIf cfg.unfree.allow {
+          allowUnfree = true;
+        })
+      ];
     };
   };
 }
