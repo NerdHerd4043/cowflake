@@ -34,6 +34,7 @@ in
     ./attic.nix
     ./audio.nix
     ./boot.nix
+    ./browser-kiosk.nix
     ./comin.nix
     ./comma.nix
     ./ddclient.nix
