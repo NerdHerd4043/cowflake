@@ -12,6 +12,7 @@
     plymouth.enable = true;
     comin.timeoutMin = 60;
     browser-kiosk.enable = true;
+    browser-kiosk.startOnBoot = true;
   };
 
   networking.hostName = "poppy";
