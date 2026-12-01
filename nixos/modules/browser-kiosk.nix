@@ -9,12 +9,14 @@ let
   cfg = config.herd.browser-kiosk;
   inherit (lib)
     mkEnableOption
+    mkForce
     mkIf
     ;
 in
 {
   options.herd.browser-kiosk = {
     enable = mkEnableOption "herd browser-kiosk";
+    startOnBoot = mkEnableOption "starting the kiosk on boot";
   };
 
   config = mkIf cfg.enable {
@@ -86,6 +88,8 @@ in
 
     systemd.services = {
       "cage-tty1" = {
+        wantedBy = mkIf (!cfg.startOnBoot) (mkForce [ ]);
+
         # Only start after network is active
         after = [ "network.target" ];
         # Always restart the browser when closed
