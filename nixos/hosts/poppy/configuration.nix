@@ -9,10 +9,8 @@
     audio.enable = true;
     networking.wifi.enable = true;
     tailscale.enable = true;
-    plymouth.enable = true;
     comin.timeoutMin = 60;
     browser-kiosk.enable = true;
-    browser-kiosk.startOnBoot = true;
   };
 
   networking.hostName = "poppy";
@@ -51,6 +49,15 @@
 
   # Use latest kernel to get driver for better USB wifi adapter
   boot.kernelPackages = pkgs.linuxPackages_latest;
+
+  specialisation = {
+    kiosk.configuration = {
+      system.nixos.tags = [ "kiosk" ];
+      environment.etc."specialisation".text = "kiosk";
+
+      herd.browser-kiosk.startOnBoot = true;
+    };
+  };
 
   # Before changing this value read the documentation for this option
   # (e.g. man configuration.nix or on https://nixos.org/nixos/options.html).
