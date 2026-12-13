@@ -6,6 +6,7 @@ let
   # Users (for acccess)
   nullcube = [
     "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJ8qUgVoBKq5DdokVxzqQmIbrpkvp09s8o3PjAO3HuLr" # Desktop
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIP+5mmfnmciJ9fEJ+VhF8bwP34yGvIhK7jJt61VHQRJS" # Laptop
   ];
   ravenshade = [ "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIE3F17CzT8wMG367EPHGnEamv9pvZ61YXaFdoOuDKHWC" ];
 
