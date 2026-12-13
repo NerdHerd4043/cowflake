@@ -4,13 +4,18 @@ let
   caveserver = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHYPeJmSKp9WHnu1u+lB/s7v6uB6fN6lbaDHPHQePfKR";
 
   # Users (for acccess)
-  nullcube = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJ8qUgVoBKq5DdokVxzqQmIbrpkvp09s8o3PjAO3HuLr";
-  ravenshade = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIE3F17CzT8wMG367EPHGnEamv9pvZ61YXaFdoOuDKHWC";
+  nullcube = [
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJ8qUgVoBKq5DdokVxzqQmIbrpkvp09s8o3PjAO3HuLr" # Desktop
+  ];
+  ravenshade = [ "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIE3F17CzT8wMG367EPHGnEamv9pvZ61YXaFdoOuDKHWC" ];
 
-  keys = [
-    # Systems
+  systems = [
     poppy
     caveserver
+  ];
+
+  keys = builtins.concatLists [
+    systems
 
     # Users (for access)
     nullcube
