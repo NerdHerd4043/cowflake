@@ -34,5 +34,9 @@ in
       passwordFile = config.age.secrets.cf-dns-token.path;
       domains = [ config.networking.fqdn ];
     };
+
+    # Fix for ddclient failing on startup with: "install: invalid user 'ddclient'"
+    # https://github.com/NixOS/nixpkgs/issues/350408#issuecomment-3889975310
+    systemd.services.ddclient.after = [ "nss-user-lookup.target" ];
   };
 }
