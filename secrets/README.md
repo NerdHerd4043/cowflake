@@ -24,11 +24,11 @@ index ce8c792..aefa758 100644
 @@ -5,6 +5,7 @@ let
 
    # Users (for acccess)
-   nullcube = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJ8qUgVoBKq5DdokVxzqQmIbrpkvp09s8o3PjAO3HuLr";
-+  my-user = "<CONTENTS OF ~/.ssh/id_ed25519.pub>";
+   nullcube = [ "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJ8qUgVoBKq5DdokVxzqQmIbrpkvp09s8o3PjAO3HuLr" ];
++  my-user = [ "<CONTENTS OF ~/.ssh/id_ed25519.pub>" ];
 
-   keys = [
-     # Systems
+   keys = builtins.concatLists [
+     systems
 @@ -13,6 +14,7 @@ let
 
      # Users (for access)
