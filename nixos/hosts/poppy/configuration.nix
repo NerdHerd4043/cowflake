@@ -1,4 +1,4 @@
-{ pkgs, lib, ... }:
+{ pkgs, ... }:
 {
   imports = [
     ./disk-configuration.nix
@@ -9,8 +9,8 @@
     audio.enable = true;
     networking.wifi.enable = true;
     tailscale.enable = true;
-    plymouth.enable = true;
     comin.timeoutMin = 60;
+    browser-kiosk.enable = true;
   };
 
   networking.hostName = "poppy";
@@ -42,83 +42,6 @@
     };
   };
 
-  # Allow unfree chromium package for WideVine
-  nixpkgs.config.allowUnfreePredicate =
-    pkg:
-    builtins.elem (lib.getName pkg) [
-      "chromium"
-      "chromium-unwrapped"
-      "widevine-cdm"
-    ];
-
-  environment.systemPackages = with pkgs; [
-    (chromium.override {
-      enableWideVine = true;
-      commandLineArgs = [
-        # Enable Manifest V2 support for ublock origin
-        "--disable-features=ExtensionManifestV2Unsupported,ExtensionManifestV2Disabled"
-      ];
-    })
-
-    wtype
-  ];
-
-  programs.chromium = {
-    enable = true;
-    extensions = [
-      "cjpalhdlnbpafiamejdnhcphjbkeiagm;https://clients2.google.com/service/update2/crx" # ublock origin
-    ];
-    extraOpts = {
-      "BrowserSignin" = 0;
-      "SyncDisabled" = true;
-      "PasswordManagerEnabled" = false;
-      "HttpsOnlyMode" = "force_enabled";
-    };
-  };
-
-  environment.etc = {
-    # Script that cage runs for kiosk mode.
-    # Editable, but resets to the following on system build:
-    "cage-script/kiosk.sh" = {
-      source = pkgs.writeShellScript "cage-script-kiosk" ''
-        # URL to open:
-        URL="https://nerdherd4043.org"
-
-        # Run chromium in kiosk mode:
-        /run/current-system/sw/bin/chromium --hide-scrollbars --kiosk "$URL" &
-
-        # Fullscreen the video after 10 seconds by pressing "f"
-        sleep 10
-        ${lib.getExe pkgs.wtype} f
-      '';
-      mode = "0755";
-    };
-  };
-
-  services.cage = {
-    enable = true;
-    program = "/etc/cage-script/kiosk.sh";
-    extraArguments = [
-      "-d" # Don't render client-side decorations
-      "-m last" # Use only the last monitor connected
-      "-s" # Allow TTY switching
-    ];
-    environment = {
-      # WLR_LIBINPUT_NO_DEVICES = "1"; # Disable input devices (maybe?)
-      NIXOS_OZONE_WL = "1";
-    };
-    user = "nerdherd4043";
-  };
-
-  systemd.services = {
-    "cage-tty1" = {
-      # Only start after network is active
-      after = [ "network.target" ];
-      # Always restart the browser when closed
-      serviceConfig.Restart = "always";
-    };
-  };
-
   networking.nameservers = [
     "1.1.1.1"
     "9.9.9.9"
@@ -126,6 +49,15 @@
 
   # Use latest kernel to get driver for better USB wifi adapter
   boot.kernelPackages = pkgs.linuxPackages_latest;
+
+  specialisation = {
+    kiosk.configuration = {
+      system.nixos.tags = [ "kiosk" ];
+      environment.etc."specialisation".text = "kiosk";
+
+      herd.browser-kiosk.startOnBoot = true;
+    };
+  };
 
   # Before changing this value read the documentation for this option
   # (e.g. man configuration.nix or on https://nixos.org/nixos/options.html).
